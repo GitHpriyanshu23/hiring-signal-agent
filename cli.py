@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent / ".env")
 
 from agent.export import to_csv  # noqa: E402
+from agent.crustdata import CreditsExhausted  # noqa: E402
 from agent.pipeline import run  # noqa: E402
 
 
@@ -23,12 +24,16 @@ def main() -> None:
     args = ap.parse_args()
 
     result = None
-    for ev in run(args.query, use_cache=not args.fresh):
-        if ev["type"] == "step":
-            mark = "✓" if ev.get("done") else "…"
-            print(f"[{ev['elapsed_ms'] / 1000:5.1f}s] {mark} {ev['step']:<9} {ev['detail']}")
-        else:
-            result = ev
+    try:
+        for ev in run(args.query, use_cache=not args.fresh):
+            if ev["type"] == "step":
+                mark = "✓" if ev.get("done") else "…"
+                print(f"[{ev['elapsed_ms'] / 1000:5.1f}s] {mark} {ev['step']:<9} {ev['detail']}")
+            else:
+                result = ev
+    except CreditsExhausted as exc:
+        print(f"\n{exc}\n")
+        raise SystemExit(1)
 
     print(f"\n{len(result['leads'])} leads in {result['elapsed_ms'] / 1000:.1f}s "
           f"({len(result['api_calls'])} Crustdata calls)\n")

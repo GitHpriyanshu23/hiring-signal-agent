@@ -15,7 +15,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from agent.crustdata import CrustdataError  # noqa: E402
+from agent.crustdata import CreditsExhausted, CrustdataError  # noqa: E402
 from agent.export import push_to_n8n, to_csv  # noqa: E402
 from agent.llm import llm_label  # noqa: E402
 from agent.pipeline import run  # noqa: E402
@@ -50,6 +50,8 @@ def run_agent(req: RunRequest):
         try:
             for ev in run(req.query, use_cache=not req.fresh, sender=req.sender):
                 yield json.dumps(ev) + "\n"
+        except CreditsExhausted as exc:
+            yield json.dumps({"type": "error", "code": "credits", "message": str(exc)}) + "\n"
         except CrustdataError as exc:
             yield json.dumps({"type": "error", "message": str(exc)}) + "\n"
         except Exception as exc:  # surface anything else to the UI instead of a dead stream

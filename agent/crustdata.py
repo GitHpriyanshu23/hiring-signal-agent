@@ -29,6 +29,26 @@ class CrustdataError(RuntimeError):
     pass
 
 
+class CreditsExhausted(CrustdataError):
+    """The account has no credits left. The UI and CLI show a friendly note instead of a raw API error."""
+
+    MESSAGE = (
+        "Welp, my Crustdata credits are gone. 💸 I'm a fresher hunting for a job, so I didn't buy "
+        "a subscription (yet). Plot twist: you can sign up at crustdata.com and get $60 of free credits, "
+        "drop your key in .env and this thing is back in business. Thanks for trying it! 🙏"
+    )
+
+
+# Words Crustdata uses when a request is refused for lack of credits (no fixed error code for it).
+_CREDIT_WORDS = ("credit", "insufficient", "balance", "quota", "exhausted", "upgrade your plan", "payment")
+
+
+def _is_out_of_credits(status: int, msg: str) -> bool:
+    if status == 402:
+        return True
+    return status in (400, 401, 403) and any(w in msg.lower() for w in _CREDIT_WORDS)
+
+
 @dataclass
 class CallLog:
     endpoint: str
@@ -86,6 +106,8 @@ class Crustdata:
                 msg = resp.json().get("error", {}).get("message", resp.text)
             except ValueError:
                 msg = resp.text
+            if _is_out_of_credits(resp.status_code, str(msg)):
+                raise CreditsExhausted(CreditsExhausted.MESSAGE)
             raise CrustdataError(f"{path} returned {resp.status_code}: {msg[:400]}")
 
         data = resp.json()

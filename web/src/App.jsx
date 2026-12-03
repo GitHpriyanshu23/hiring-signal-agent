@@ -36,6 +36,7 @@ export default function App() {
   const [steps, setSteps] = useState({});
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [outOfCredits, setOutOfCredits] = useState(false);
   const [toast, setToast] = useState(null);
   const startRef = useRef(0);
   const [tick, setTick] = useState(0);
@@ -62,6 +63,7 @@ export default function App() {
     setSteps({});
     setResult(null);
     setError(null);
+    setOutOfCredits(false);
     startRef.current = performance.now();
     try {
       const res = await fetch("/api/run", {
@@ -84,7 +86,10 @@ export default function App() {
           const ev = JSON.parse(line);
           if (ev.type === "step") setSteps((s) => ({ ...s, [ev.step]: { ...s[ev.step], ...ev } }));
           else if (ev.type === "result") setResult(ev);
-          else if (ev.type === "error") setError(ev.message);
+          else if (ev.type === "error") {
+            setError(ev.message);
+            setOutOfCredits(ev.code === "credits");
+          }
         }
       }
     } catch (err) {
@@ -260,7 +265,17 @@ export default function App() {
         </section>
       )}
 
-      {error && <div className="error">{error}</div>}
+      {error && outOfCredits && (
+        <div className="broke">
+          <div className="broke-emoji" aria-hidden="true">🪫</div>
+          <div>
+            <div className="broke-title">Out of credits. Like, fully broke.</div>
+            <p>{error}</p>
+            <a href="https://crustdata.com" target="_blank" rel="noreferrer">Get your own free Crustdata credits ↗</a>
+          </div>
+        </div>
+      )}
+      {error && !outOfCredits && <div className="error">{error}</div>}
 
       {(running || result) && (
         <section className="stats">
