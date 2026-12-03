@@ -10,3 +10,5 @@ web/dist/
 VIDEO_SCRIPT.md
 video/
 profile.md
+public/
+.vercel/

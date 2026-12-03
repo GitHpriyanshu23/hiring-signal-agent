@@ -74,6 +74,8 @@ def export_n8n(req: ExportRequest):
         raise HTTPException(502, str(exc))
 
 
-dist = Path(__file__).parent / "web" / "dist"
-if dist.exists():
-    app.mount("/", StaticFiles(directory=dist, html=True), name="ui")
+# Local: web/dist (npm run build). Vercel: the build writes the UI to public/, which its CDN serves.
+for dist in (Path(__file__).parent / "web" / "dist", Path(__file__).parent / "public"):
+    if dist.exists():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="ui")
+        break

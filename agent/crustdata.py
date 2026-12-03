@@ -21,7 +21,9 @@ import httpx
 
 BASE_URL = "https://api.crustdata.com"
 API_VERSION = "2025-11-01"
-CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
+# Vercel (and other serverless hosts) only allow writes under /tmp.
+CACHE_DIR = Path(os.environ.get("CACHE_DIR") or ("/tmp/hiring-signal-cache" if os.environ.get("VERCEL")
+                                                 else Path(__file__).resolve().parent.parent / "cache"))
 CACHE_TTL_SECONDS = 24 * 3600
 
 
@@ -112,8 +114,11 @@ class Crustdata:
 
         data = resp.json()
         self.calls.append(CallLog(path, body, resp.status_code, len(data.get(result_key, [])), ms, False))
-        CACHE_DIR.mkdir(exist_ok=True)
-        cache_file.write_text(json.dumps(data))
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(json.dumps(data))
+        except OSError:
+            pass  # read-only disk: the run still works, it just isn't cached
         return data
 
     # ---- the three calls the agent makes ---------------------------------
