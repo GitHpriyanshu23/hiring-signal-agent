@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+cache/
+out/
+web/dist/
+.claude/
+.DS_Store
+VIDEO_SCRIPT.md
