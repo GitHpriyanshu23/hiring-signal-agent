@@ -8,3 +8,5 @@ web/dist/
 .claude/
 .DS_Store
 VIDEO_SCRIPT.md
+video/
+profile.md

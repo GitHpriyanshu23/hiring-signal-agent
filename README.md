@@ -4,7 +4,7 @@ Type a plain-English request, for example *"Seed to Series B AI startups in Indi
 
 - **companies hiring for that role right now**, with their funding, headcount and growth
 - **the founder or CTO** to contact at each one, with a LinkedIn link
-- **a short personal outreach message** for each person, written from the **About you** details (name, job-hunting domain, best project and its link). These are saved in the browser, and `profile.md` is used if they're left blank
+- **a short personal outreach message** for each person, written from the **About you** details (name, job-hunting domain, best project and its link). These are saved in the browser. If they're left blank, an optional local `profile.md` (not committed) is used
 
 You can download the results as a CSV or send them to a Google Sheet through n8n.
 
@@ -22,7 +22,7 @@ The whole run makes **3 Crustdata API calls and takes about 5 seconds**, however
 3. Companies   POST /company/search  one call: funding, headcount, growth for the top 10 hiring companies
 4. People      POST /person/search   one call: CXOs / owners at those 10 companies (up to 3 each), ranked CTO > founder > CEO
 5. Outreach    Claude/Gemini (or templates) one call: a message per company, based on its open roles,
-                                     funding, and the sender's profile in profile.md
+                                     funding, and the sender's About you details
 ```
 
 ### Design choices
@@ -80,5 +80,4 @@ cli.py               terminal runner
 web/                 React (Vite) UI
 n8n/                 importable n8n workflow
 FEEDBACK.md          product and docs feedback from building this
-profile.md           the sender profile used in outreach
 ```
